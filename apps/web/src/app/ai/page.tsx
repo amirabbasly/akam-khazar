@@ -1,0 +1,2 @@
+import {Shell} from '@/components/Shell';import {AiConversation} from '@/components/AkamAI';
+export default function AiPage(){return <Shell><main className="ai-page"><div className="wrap ai-page-wrap"><div className="ai-page-heading"><span className="eyebrow"><i/> AKAM INTELLIGENCE</span><h1>آینده را با آگاهی می‌سازیم<span>.</span></h1><p>دستیار هوشمند آکام، همراه شما در مسیر ساختن و انتخابی آگاهانه.</p></div><AiConversation/></div></main></Shell>}

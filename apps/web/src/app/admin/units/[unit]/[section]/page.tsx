@@ -1,0 +1,2 @@
+import {notFound} from 'next/navigation';import {units} from '@/data/workspaces';import Workspace from '@/components/Workspace';
+export default function Page({params}:{params:{unit:string,section:string}}){const unit=units.find(x=>x.slug===params.unit);const index=Number(params.section);if(!unit||!/^\d+$/.test(params.section)||!Number.isInteger(index)||index<0||index>=unit.sections.length)notFound();return <Workspace unit={unit} index={index}/>}

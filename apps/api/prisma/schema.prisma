@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  CUSTOMER
+  INVESTOR
+  BUILDER
+  CONTRACTOR
+  SUPPLIER
+  BRAND
+  CONSULTANT
+  EXPERT
+  DEPT_MANAGER
+  CEO
+  ADMIN
+}
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  password String
+  role Role @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  requests ServiceRequest[]
+}
+model ServiceRequest {
+  id String @id @default(cuid())
+  name String
+  phone String
+  subject String
+  message String?
+  status String @default("NEW")
+  userId String?
+  user User? @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+model Package {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  features Json
+  updatedAt DateTime @updatedAt
+}
+model Project {
+  id String @id @default(cuid())
+  title String
+  description String
+  location String?
+  status String @default("PLANNING")
+  isDemo Boolean @default(true)
+  createdAt DateTime @default(now())
+}
+
+// Phase 2 generic workspace records; ownership and department-specific permissions
+// must be added before delegating these endpoints to departmental users.
+model WorkspaceRecord {
+  id String @id @default(cuid())
+  unit String
+  category String
+  title String
+  description String @default("")
+  status String @default("NEW")
+  archived Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([unit, category, archived])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String
+  action String
+  targetId String
+  details String @default("")
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model CmsPage {
+  key String @id
+  draftTitle String
+  draftBody String
+  publishedTitle String?
+  publishedBody String?
+  updatedAt DateTime @updatedAt
+}
+model CmsRevision {
+  id String @id @default(cuid())
+  pageKey String
+  actorId String
+  action String
+  title String
+  body String
+  createdAt DateTime @default(now())
+  @@index([pageKey, createdAt])
+}
+
+// Workflow records are distinct from the generic WorkspaceRecord placeholders.
+model WorkflowItem {
+  id String @id @default(cuid())
+  trackingCode String @unique
+  title String
+  description String @default("")
+  originUnit String
+  destinationUnit String
+  creatorId String
+  assigneeId String?
+  priority String @default("NORMAL")
+  status String @default("NEW")
+  startsAt DateTime?
+  dueAt DateTime?
+  progress Int @default(0)
+  result String @default("")
+  version Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events WorkflowEvent[]
+  @@index([assigneeId, status])
+  @@index([destinationUnit, status])
+}
+model WorkflowEvent {
+  id String @id @default(cuid())
+  itemId String
+  item WorkflowItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  actorId String
+  action String
+  fromStatus String?
+  toStatus String?
+  note String @default("")
+  createdAt DateTime @default(now())
+  @@index([itemId, createdAt])
+}
+
+// Membership grants are explicit and are not inherited from position titles.
+model UnitMembership {
+  id String @id @default(cuid())
+  userId String
+  unit String
+  position String
+  title String @default("")
+  supervisorId String?
+  canView Boolean @default(false)
+  canCreate Boolean @default(false)
+  canEdit Boolean @default(false)
+  canRefer Boolean @default(false)
+  canApprove Boolean @default(false)
+  canArchive Boolean @default(false)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([userId, unit])
+  @@index([unit, active])
+}
+model MembershipEvent {
+  id String @id @default(cuid())
+  actorId String
+  membershipId String
+  userId String
+  unit String
+  action String
+  before Json?
+  after Json
+  createdAt DateTime @default(now())
+  @@index([membershipId, createdAt])
+}
