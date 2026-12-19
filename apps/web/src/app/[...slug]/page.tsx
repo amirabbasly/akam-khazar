@@ -19,7 +19,7 @@ export function generateMetadata({params}:{params:{slug:string[]}}):Metadata {
   const article=slug==='news'&&params.slug.length===2?findArticle(detail):undefined;
   const department=slug==='departments'&&params.slug.length===2?departments.find(d=>d.slug===detail):undefined;
   const page=params.slug.length===1?pages[slug]:undefined;
-  const title=project?project.title+' · پروژه دمو':article?article.title:department?.title||page?.title;
+  const title=project?project.title+' · طرح فرضی':article?article.title:department?.title||page?.title;
   const description=project?project.summary+' پروژه فرضی با تصویر تولیدشده با هوش مصنوعی.':article?article.excerpt:department?.desc||page?.subtitle;
   if(!title||!description)return {robots:{index:false,follow:false}};
   const indexable=Boolean(department)||(params.slug.length===1&&(INDEXABLE_PATHS as readonly string[]).includes(path));
