@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { prisma } from './lib/prisma';
 import { signToken } from './lib/auth';
 import { authRequired, adminOnly, AuthedRequest } from './middleware/auth';
+import { noStoreApi } from './middleware/security';
 import 'dotenv/config';
 import workspace from './routes/workspace';
 import overview from './routes/overview';
@@ -24,6 +25,7 @@ for (const method of ['get','post','put','patch','delete'] as const) {
 }
 app.disable('x-powered-by');
 app.use(cors({origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : false})); app.use(express.json({limit:'32kb'}));
+app.use('/api', noStoreApi);
 app.use('/api', rateLimit({windowMs: 15*60*1000, limit: 200}));
 app.use('/api/admin/workspace', workspace);
 app.use('/api/admin/overview', overview);

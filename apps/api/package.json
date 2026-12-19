@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:push": "prisma db push",
+    "test:security": "npm run build && node --test tests/auth-security.test.cjs",
     "test:workflow": "npm run build && node --test tests/workflow-policy.test.cjs",
     "test:access": "npm run build && node --test tests/organization-policy.test.cjs tests/workflow-policy.test.cjs",
     "test:ai": "npm run build && node --test tests/ai.test.cjs tests/chat-route.test.cjs"
