@@ -1,0 +1,44 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+// Start the built web server first; override SEO_BASE_URL when it uses another port.
+const base = process.env.SEO_BASE_URL || 'http://127.0.0.1:3000';
+const origin = 'https://holdingakamkhazar.com';
+async function get(path) {
+  const response = await fetch(base + path);
+  assert.equal(response.status, 200, `${path} should be reachable`);
+  return response.text();
+}
+test('Google verification file has the exact requested content', async () => {
+  const text = await get('/googlef8bcca01c6b7388d.html');
+  assert.equal(text.trim(), 'google-site-verification: googlef8bcca01c6b7388d.html');
+});
+test('robots and sitemap point to production and omit demo and internal routes', async () => {
+  const robots = await get('/robots.txt');
+  assert.match(robots, /Disallow: \/api\//);
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  const sitemap = await get('/sitemap.xml');
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.ok(urls.includes(`${origin}/`));
+  assert.ok(urls.includes(`${origin}/about`));
+  assert.equal(new Set(urls).size, urls.length);
+  assert.ok(urls.every(url => url.startsWith(`${origin}/`)));
+  assert.ok(urls.every(url => !/\/(admin|dashboard|workflow|login|news)(\/|$)|\/projects\/demo-/.test(url)));
+});
+test('homepage and public detail include correct canonical metadata', async () => {
+  for (const [path, canonical] of [['/', origin], ['/about', `${origin}/about`], ['/departments/construction', `${origin}/departments/construction`]]) {
+    const html = await get(path);
+    assert.ok(html.includes(`rel="canonical" href="${canonical}"`), path);
+    assert.match(html, /<meta name="description" content="[^"]+"/);
+    assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
+  }
+  const home = await get('/');
+  assert.ok(home.includes('"@type":"Organization"'));
+  assert.ok(home.includes('"url":"https://holdingakamkhazar.com"'));
+});
+test('internal, incomplete and demo pages have noindex', async () => {
+  for (const path of ['/admin', '/admin/leads', '/login', '/dashboard', '/workflow', '/properties?deal=buy', '/news', '/news/natural-light-at-home', '/projects/demo-caspian-villa']) {
+    const html = await get(path);
+    assert.match(html, /<meta name="robots" content="noindex/, path);
+  }
+});
