@@ -22,7 +22,11 @@ for(const [name,dir,port] of [['akam-khazar-web','apps/web',3200],['akam-khazar-
  if(found.length && path.resolve(found[0].pm2_env.pm_cwd)!==path.join(root,dir))fail(`PM2 name ${name} belongs to a different directory; refusing to replace it.`);
  const ss=spawnSync('ss',['-H','-ltnp',`sport = :${port}`],{encoding:'utf8'});
  if(ss.error||ss.status!==0)fail('Cannot inspect ports with ss.');
- if(ss.stdout.trim() && (!found.length || !new RegExp(`pid=${found[0].pid}(?:,|\\))`).test(ss.stdout)))fail(`Port ${port} is already in use by another process.`);
+ // In PM2 cluster mode, `ss` may report the PM2 God/cluster owner PID rather
+ // than the worker PID from `pm2 jlist`. The exact PM2 name and cwd were
+ // checked above; trust that existing managed app instead of rejecting its
+ // already-live socket. Any listener without that matching PM2 app is a conflict.
+ if(ss.stdout.trim() && !found.length)fail(`Port ${port} is already in use by another process.`);
 }
 run('npm',['ci','--include=dev','--no-audit','--no-fund'],path.join(root,'apps/api'));
 run('npm',['ci','--include=dev','--no-audit','--no-fund'],path.join(root,'apps/web'));
