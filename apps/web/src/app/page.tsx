@@ -1,73 +1,27 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpLeft, BedDouble, Building2, MapPin, Ruler, Sparkles } from 'lucide-react';
-import { Shell, SectionHead } from '@/components/Shell';
-import { departments } from '@/data/site';
-import { DepartmentCard } from '@/components/DepartmentCard';
-import HeroSlider from '@/components/HeroSlider';
+import {ArrowLeft,ArrowUpLeft,Check,ChevronDown} from 'lucide-react';
+import {Shell} from '@/components/Shell';
+import {departments,packages} from '@/data/site';
+import {RequestForm} from '@/components/Forms';
+import IntroContent from '@/components/IntroContent';
+import HomeDiscovery from '@/components/HomeDiscovery';
+import HomeBanner from '@/components/HomeBanner';
 import PropertySearch from '@/components/PropertySearch';
-import { RequestForm } from '@/components/Forms';
+import SampleContent from '@/components/SampleContent';
 
-const projects = [
-  { title:'خانه‌های روشن ساحل', location:'مازندران', phase:'تصویر نمونه', image:'/mrestyle-apartment.jpg' },
-  { title:'ویلای سبز کاسپین', location:'گیلان', phase:'تصویر نمونه', image:'/mrestyle-hero.jpg' },
-  { title:'زندگی در قاب طبیعت', location:'شمال ایران', phase:'تصویر نمونه', image:'/mrestyle-interior.jpg' },
-];
-const properties = [
-  { title:'ویلای معاصر میان درختان', place:'نمونه نمایشی · کلاردشت', area:'۲۴۰ متر', rooms:'۳ خواب', deal:'فروش', image:'/mrestyle-hero.jpg' },
-  { title:'آپارتمان با چشم‌انداز سبز', place:'نمونه نمایشی · رامسر', area:'۱۳۵ متر', rooms:'۲ خواب', deal:'فروش', image:'/mrestyle-apartment.jpg' },
-  { title:'واحد روشن با فضای دوبلکس', place:'نمونه نمایشی · رشت', area:'۱۱۰ متر', rooms:'۲ اتاق', deal:'اجاره', image:'/mrestyle-interior.jpg' },
-  { title:'آپارتمان نوساز نزدیک ساحل', place:'نمونه نمایشی · نوشهر', area:'۱۶۰ متر', rooms:'۳ خواب', deal:'فروش', image:'/coastal-villa.webp' },
-];
-const audiences = [
-  { title:'به‌دنبال ملک هستید؟', text:'درخواست خرید یا اجاره خود را ثبت کنید تا مسیر مناسب را پیدا کنیم.', href:'/property-request', action:'ثبت درخواست ملک' },
-  { title:'مشاور املاک هستید؟', text:'برای معرفی تخصص و فایل‌های ملکی خود با آکام خزر همراه شوید.', href:'/departments/real-estate', action:'همکاری با تاپ پروژه‌ها' },
-  { title:'آژانس املاک دارید؟', text:'راه‌های همکاری و معرفی مجموعه خود را بررسی کنید.', href:'/brands', action:'معرفی مجموعه' },
-  { title:'در صنعت ساختمانید؟', text:'سازندگان، معماران و تأمین‌کنندگان در شبکه همکاران آکام.', href:'/brands', action:'پیوستن به باشگاه برندها' },
-];
-const stories = [
-  ['construction','ساخت‌وساز','چطور مسیر یک پروژه ساختمانی را مرحله‌به‌مرحله شفاف کنیم؟'],
-  ['construction','ساخت‌وساز','پیش از انتخاب پیمانکار چه پرسش‌هایی بپرسیم؟'],
-  ['investment','سرمایه‌گذاری','پیش از مشارکت در ساخت چه چیزهایی را روشن کنیم؟'],
-  ['investment','سرمایه‌گذاری','تهاتر در پروژه ساختمانی؛ از نیاز تا توافق'],
-  ['marketing','بازاریابی','چند پرسش برای تدوین برنامه فروش پروژه'],
-  ['marketing','بازاریابی','چطور مزیت واقعی پروژه را به خریدار معرفی کنیم؟'],
-  ['real-estate','املاک','بازدید ملک؛ جزئیاتی که بهتر است بررسی شوند'],
-  ['real-estate','املاک','خرید ملک در شمال؛ معیارهایتان را روشن کنید'],
-  ['architecture','معماری','چطور نور طبیعی را در طراحی خانه جدی بگیریم؟'],
-  ['architecture','معماری','بازسازی را با تعریف محدوده کار شروع کنید'],
-  ['academy','آموزش','مهارت‌های پایه گفت‌وگوی حرفه‌ای با مشتری ملک'],
-  ['academy','آموزش','یادگیری مستمر در صنعت ساختمان'],
-  ['brands','باشگاه برندها','پروفایل حرفه‌ای برند ساختمانی چه اطلاعاتی دارد؟'],
-  ['brands','باشگاه برندها','همکاری میان معمار، سازنده و تأمین‌کننده'],
-  ['store','فروشگاه','پیش از انتخاب مصالح چه مشخصاتی را مقایسه کنیم؟'],
-  ['store','فروشگاه','چطور فهرست خرید مصالح پروژه را آماده کنیم؟'],
-] as const;
-
-export default function Home() {
-  return <Shell><main className="portal-home">
-    <HeroSlider />
-    <PropertySearch />
-
-    <section className="portal-shortcuts"><div className="wrap shortcut-grid">
-      <Link href="/properties?deal=buy"><span>⌂</span><b>خرید ملک</b><small>آپارتمان، ویلا، زمین</small></Link>
-      <Link href="/properties?deal=rent"><span>▤</span><b>اجاره ملک</b><small>مسکونی، اداری، تجاری</small></Link>
-      <Link href="/projects"><span>◈</span><b>پروژه‌های ساختمانی</b><small>پیش‌فروش و در حال ساخت</small></Link>
-      <Link href="/departments/real-estate"><span>◎</span><b>مشاوران و آژانس‌ها</b><small>شبکه همکاران آکام</small></Link>
-      <Link href="/departments"><span>⌘</span><b>خدمات ساختمان</b><small>هشت دپارتمان تخصصی</small></Link>
-    </div></section>
-
-    <section className="section portal-projects"><div className="wrap"><SectionHead eyebrow="پروژه‌های ساختمانی آکام" title="پروژه‌های ویژه" desc="پیش‌نمایش تصویری پروژه‌ها؛ تصاویر مفهومی و نمونه هستند." href="/projects" label="مشاهده همه پروژه‌ها"/><div className="landing-project-grid">{projects.map((project,i)=><article className="landing-project-card" key={project.title}><Link href="/projects" className="landing-project-image" style={{backgroundImage:`url('${project.image}')`}} aria-label={project.title}><span>{project.phase}</span><small>{i===0?'در حال ساخت':i===1?'پیش‌فروش':'آماده تحویل'} · نمونه</small></Link><div><small><MapPin size={13}/> {project.location}</small><h3>{project.title}</h3><Link className="text-link" href="/projects">جزئیات پروژه <ArrowLeft size={15}/></Link></div></article>)}</div></div></section>
-
-    <section className="section property-section"><div className="wrap"><SectionHead eyebrow="تاپ پروژه‌ها · آگهی نمونه" title="جدیدترین فایل‌های ملکی" desc="کارت‌های زیر برای نمایش طراحی هستند و آگهی واقعی محسوب نمی‌شوند." href="/properties" label="مشاهده همه فایل‌ها"/><div className="property-grid">{properties.map(property=><article className="property-card" key={property.title}><div className="property-image" style={{backgroundImage:`url('${property.image}')`}}><span>{property.deal}</span><small>نمونه نمایشی</small></div><div className="property-body"><small><MapPin size={14}/>{property.place}</small><h3>{property.title}</h3><div className="property-specs"><span><Ruler size={15}/>{property.area}</span><span><BedDouble size={15}/>{property.rooms}</span></div><div className="property-price"><span>قیمت: اطلاعات نمونه · کارشناسی نشده</span><Link href="/property-request" aria-label="درخواست اطلاعات ملک"><ArrowUpLeft size={17}/></Link></div></div></article>)}</div><div className="property-note"><Sparkles size={16}/> نمونه‌ها آگهی واقعی نیستند. <Link href="/property-request">ثبت درخواست خرید یا اجاره <ArrowLeft size={14}/></Link></div></div></section>
-
-    <section className="audience-section section"><div className="wrap"><SectionHead eyebrow="آکام برای شما" title="از کدام مسیر وارد می‌شوید؟" desc="برای خریداران، مشاوران، آژانس‌ها و فعالان صنعت ساختمان."/><div className="audience-grid">{audiences.map((item,i)=><Link href={item.href} key={item.title} className="audience-card"><small>۰{i+1} · AKAM KHAZAR</small><h3>{item.title}</h3><p>{item.text}</p><b>{item.action}<ArrowLeft size={15}/></b></Link>)}</div></div></section>
-
-    <section className="brands-band"><div className="wrap brands-band-inner"><div><span className="eyebrow light-eye"><i/> شبکه همکاران آکام</span><h2>برندهای ساختمانی و متخصصان</h2><p>پروفایل سازندگان، معماران و تأمین‌کنندگان را در باشگاه برندها ببینید.</p><Link href="/brands" className="brands-link">مشاهده باشگاه برندها <ArrowLeft size={16}/></Link></div><div className="brand-categories"><Link href="/brands">سازندگان <ArrowUpLeft/></Link><Link href="/brands">معماران <ArrowUpLeft/></Link><Link href="/brands">تأمین‌کنندگان مصالح <ArrowUpLeft/></Link></div></div></section>
-
-    <section className="lead-section section"><div className="wrap lead-grid"><div><span className="eyebrow"><i/> ثبت درخواست رایگان</span><h2>دنبال چه هستید؟<br/><em>درخواستتان را ثبت کنید.</em></h2><p>خرید یا اجاره ملک، معرفی پروژه یا دریافت خدمات ساختمانی؛ مسیرتان را برای ما بنویسید.</p><div className="lead-points"><span><Building2 size={17}/> ملک و پروژه</span><span><Sparkles size={17}/> همکاری و خدمات</span></div></div><RequestForm subject="درخواست از صفحه اصلی آکام خزر"/></div></section>
-
-    <section className="section stories-section"><div className="wrap"><SectionHead eyebrow="مجله آکام · مطالب نمونه" title="راهنمای ملک و صنعت ساختمان" desc="۱۶ عنوان نمونه؛ دو مطلب برای هر دپارتمان تا جایگاه محتوا در لندینگ روشن باشد." href="/news" label="همه مطالب"/><div className="story-grid">{stories.map(([slug,category,title])=><article className="story-card" key={title}><Link href="/news" className="story-image" style={{backgroundImage:`url('/departments/${slug}.webp')`}} aria-label={title}><span>نمونه محتوا</span></Link><div className="story-copy"><small>{category} · نمونه</small><h3>{title}</h3><Link href="/news" className="text-link">ادامه مطلب <ArrowLeft size={14}/></Link></div></article>)}</div></div></section>
-
-    <section className="section departments"><div className="wrap"><SectionHead eyebrow="اکوسیستم آکام خزر" title="هشت دپارتمان تخصصی" desc="از سرمایه‌گذاری و ساخت تا طراحی، آموزش و تأمین مصالح." href="/departments" label="همه دپارتمان‌ها"/><div className="dept-grid">{departments.map((department,i)=><DepartmentCard key={department.slug} department={department} index={i}/>)}</div></div></section>
-  </main></Shell>;
-}
+const audiences=[{title:'به دنبال ملک هستید؟',desc:'برای خرید یا فروش ملک، درخواست خود را با ما در میان بگذارید.',href:'/property-request',label:'ثبت درخواست ملک',image:'real-estate'},{title:'سرمایه‌گذار هستید؟',desc:'درباره فرصت‌های سرمایه‌گذاری و همکاری اطلاعات بگیرید.',href:'/investment',label:'فرصت‌های سرمایه‌گذاری',image:'investment'},{title:'سازنده یا مالک هستید؟',desc:'برای مشارکت در ساخت و اجرای پروژه با ما گفت‌وگو کنید.',href:'/partnership',label:'مشارکت در ساخت',image:'construction'},{title:'در صنعت ساختمان فعالیت دارید؟',desc:'با خدمات، برندها و فرصت‌های همکاری آکام آشنا شوید.',href:'/brands',label:'باشگاه برندها',image:'brands'}];
+const faqs=[{q:'آکام خزر چه خدماتی ارائه می‌دهد؟',a:'خدمات هلدینگ در حوزه‌های ساخت‌وساز، سرمایه‌گذاری، تهاتر، املاک، معماری، آموزش، برندها و محصولات ساختمانی معرفی شده‌اند.'},{q:'چطور می‌توانم درخواست مشاوره ثبت کنم؟',a:'فرم مشاوره پایین همین صفحه یا صفحه تماس با ما را تکمیل کنید تا درخواست شما ثبت شود.'},{q:'برای مشارکت در ساخت از کجا شروع کنم؟',a:'به صفحه مشارکت در ساخت بروید و اطلاعات پروژه و راه ارتباطی خود را در فرم درخواست وارد کنید.'},{q:'آیا امکان مشاهده اطلاعات املاک و پروژه‌ها وجود دارد؟',a:'صفحات املاک و پروژه‌ها ایجاد شده‌اند؛ اطلاعات و امکانات تخصصی این بخش‌ها در حال تکمیل هستند.'},{q:'دستیار هوشمند آکام چه کمکی می‌کند؟',a:'می‌توانید درباره خدمات آکام و صنعت ساختمان سؤال کنید. پاسخ‌گویی دستیار به فعال بودن سرویس هوش مصنوعی وابسته است.'}];
+function Head({tag,title,desc,href,label}:{tag:string,title:string,desc?:string,href?:string,label?:string}){return <div className="market-section-head"><div className="market-heading-center"><span className="market-pill">{tag}</span><h2>{title}</h2>{desc&&<p>{desc}</p>}</div>{href&&<Link className="market-seeall" href={href}>{label||'مشاهده همه'} <ArrowLeft size={15}/></Link>}</div>}
+export default function Home(){return <Shell><main className="market-home"><section className="market-hero"><div className="market-hero-pattern"/><div className="market-hero-inner"><div className="market-hero-copy"><span className="hero-overline"><i/> هلدینگ سرمایه‌گذاری و ساختمانی آکام خزر</span><h1>برای ساختن آینده،<br/><em>از آکام شروع کنید</em></h1><p>از پیدا کردن ملک و همراهی در ساخت تا سرمایه‌گذاری و طراحی، خدمات آکام خزر کنار شماست.</p><Link href="/about">بیشتر درباره آکام <ArrowLeft size={16}/></Link></div><div className="market-hero-art"><img src="/hero-architecture.webp" alt=""/><span>تصویر مفهومی</span></div><div className="market-hero-building"/></div><div className="hero-arc"/></section>
+<section className="market-property-search"><PropertySearch/></section><HomeDiscovery/><HomeBanner/><div className="market-wrap market-values"><span>آنچه به آن باور داریم</span>{['تعهد','نوآوری','اعتماد','همراهی','کیفیت'].map(x=><b key={x}>✦ {x}</b>)}</div>
+<section className="market-section"><div className="market-wrap"><Head tag="پروژه‌های آکام" title="پروژه‌هایی برای آینده" desc="از طراحی تا اجرا، هر پروژه مسیری برای خلق ارزش است." href="/projects" label="همه پروژه‌ها"/><div className="featured-rows"><Link className="featured-main" href="/projects"><img src="/coastal-office.webp" alt="" loading="lazy"/><span className="concept-label">تصویر مفهومی</span><div><small>پروژه‌های ساختمانی</small><h3>نگاهی به دنیای پروژه‌های آکام</h3><p>برای آشنایی با مسیر پروژه‌ها و ثبت درخواست، همراه ما باشید.</p><b>مشاهده پروژه‌ها <ArrowLeft size={16}/></b></div></Link><div className="featured-aside"><Link href="/investment"><img src="/departments/investment.webp" alt=""/><span><small>سرمایه‌گذاری</small><b>فرصت‌های همکاری</b><em>اطلاعات بیشتر ←</em></span></Link><Link href="/partnership"><img src="/departments/construction.webp" alt=""/><span><small>مشارکت</small><b>مشارکت در ساخت</b><em>اطلاعات بیشتر ←</em></span></Link></div></div><p className="market-footnote">اطلاعات پروژه‌های واقعی پس از ثبت و تأیید در پلتفرم منتشر می‌شود.</p></div></section>
+<SampleContent/><section className="market-section audience-section"><div className="market-wrap"><Head tag="همراه شما هستیم" title="آکام خزر برای چه کسانی است؟" desc="هر کجای مسیر ساخت یا سرمایه‌گذاری هستید، راه ارتباط با ما باز است."/><div className="audience-grid">{audiences.map(x=><Link className="audience-card" key={x.title} href={x.href}><div><img src={'/departments/'+x.image+'.webp'} alt=""/><ArrowUpLeft size={16}/></div><h3>{x.title}</h3><p>{x.desc}</p><span>{x.label} <ArrowLeft size={14}/></span></Link>)}</div></div></section>
+<section className="market-section brand-strip"><div className="market-wrap"><Head tag="اکوسیستم آکام" title="خدمات تخصصی در کنار هم" desc="هشت دپارتمان برای همراهی در مراحل مختلف پروژه" href="/departments"/><div className="brand-scroll">{departments.map(d=><Link href={'/departments/'+d.slug} key={d.slug}><img src={'/departments/'+d.slug+'.webp'} alt="" loading="lazy"/><strong>{d.short}</strong><small>مشاهده دپارتمان ←</small></Link>)}</div></div></section>
+<section className="market-wrap request-links"><div><span className="market-pill">شروع همکاری</span><h2>درخواست خود را ثبت کنید</h2><p>مسیر موردنظرتان را انتخاب کنید تا درباره نیازتان با ما در تماس باشید.</p></div><div className="request-link-grid"><Link href="/property-request"><img src="/departments/real-estate.webp" alt=""/><span><b>درخواست خرید یا فروش ملک</b><small>اطلاعات موردنیاز خود را ثبت کنید.</small></span><ArrowLeft size={16}/></Link><Link href="/partnership"><img src="/departments/construction.webp" alt=""/><span><b>مشارکت در ساخت</b><small>درباره پروژه خود با ما صحبت کنید.</small></span><ArrowLeft size={16}/></Link><Link href="/contact"><img src="/departments/marketing.webp" alt=""/><span><b>مشاوره و خدمات آکام</b><small>برای دریافت راهنمایی در تماس باشید.</small></span><ArrowLeft size={16}/></Link></div></section>
+<section className="market-section"><div className="market-wrap"><Head tag="خدمات آکام" title="بسته مناسب پروژه شما" desc="جزئیات هر بسته را ببینید و برای دریافت مشاوره با ما تماس بگیرید." href="/packages" label="مقایسه بسته‌ها"/><div className="market-packages">{packages.map(p=><Link href="/packages" key={p.en} className="market-package"><img src={'/packages/'+p.en.toLowerCase()+'.webp'} alt=""/><div><small>{p.en} PACKAGE</small><h3>بسته {p.name}</h3><p>{p.features.slice(0,2).join('، ')}</p><span>جزئیات بسته <ArrowLeft size={14}/></span></div></Link>)}</div></div></section>
+<section className="market-section"><div className="market-wrap"><Head tag="دنیای آکام" title="فراتر از ساخت‌وساز" desc="خدمات و ارتباطات صنعت ساختمان، در کنار هم"/><div className="about-three"><Link href="/brands"><b>باشگاه برندهای ساختمانی</b><p>همراهی برندهای صنعت ساختمان</p><span>مشاهده باشگاه ←</span></Link><Link href="/exhibition"><b>فروشگاه و نمایشگاه</b><p>با دنیای محصولات ساختمانی آشنا شوید.</p><span>نمایشگاه مجازی ←</span></Link><Link href="/catalog"><b>کاتالوگ هوشمند</b><p>اطلاعات خدمات و محصولات در یک جا</p><span>مشاهده کاتالوگ ←</span></Link></div></div></section>
+<section className="market-section"><div className="market-wrap"><Head tag="مجله آکام" title="اخبار، مقاله‌ها و ایده‌های تازه" desc="از تازه‌های معماری و صنعت ساختمان باخبر شوید." href="/news" label="همه مقاله‌ها"/><div className="market-empty editorial-empty"><span>✦</span><div><b>محتوای واقعی پس از آماده‌سازی منتشر می‌شود.</b><p>برای دیدن اخبار و مقاله‌های آینده، به مجله آکام سر بزنید.</p></div><Link href="/news">مجله آکام <ArrowLeft size={15}/></Link></div></div></section>
+<section className="market-wrap consultation"><div className="consultation-intro"><span>مشاوره آکام</span><h2>درخواست خود را ثبت کنید، با شما در تماس خواهیم بود.</h2><p>برای آشنایی با خدمات، مشارکت یا بررسی نیاز پروژه، فرم را تکمیل کنید.</p><ul><li><Check size={16}/> ثبت درخواست در چند قدم</li><li><Check size={16}/> امکان انتخاب موضوع خدمات</li><li><Check size={16}/> همراهی تیم آکام خزر</li></ul></div><RequestForm/></section>
+<section className="market-section about-market"><div className="market-wrap"><Head tag="هلدینگ آکام خزر" title="آکام خزر؛ کنار شما از ایده تا اجرا" desc="خدمات ساختمان و سرمایه‌گذاری، با نگاهی یکپارچه به نیازهای پروژه."/><div className="market-about-intro"><IntroContent/></div><div className="about-three"><Link href="/services"><b>خدمات تخصصی</b><p>با دپارتمان‌ها و خدمات هلدینگ آشنا شوید.</p><span>مشاهده خدمات ←</span></Link><Link href="/organization"><b>ساختار سازمانی</b><p>واحدها و دپارتمان‌های آکام خزر را بشناسید.</p><span>چارت سازمانی ←</span></Link><Link href="/about"><b>درباره آکام</b><p>درباره نگاه و مسیر همکاری ما بیشتر بدانید.</p><span>معرفی هلدینگ ←</span></Link></div></div></section>
+<section className="market-section faq-section"><div className="market-wrap faq-wrap"><Head tag="راهنمای شما" title="سؤال‌های متداول"/>{faqs.map(f=><details className="faq-item" key={f.q}><summary>{f.q}<ChevronDown size={17}/></summary><p>{f.a}</p></details>)}</div></section>
+</main></Shell>}

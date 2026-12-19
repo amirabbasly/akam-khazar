@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { ArrowLeft, ArrowUpLeft, Menu, X, UserRound, Sun, Moon, ChevronDown } from 'lucide-react';
 import { Chat } from './AkamAI';
 
@@ -30,12 +31,36 @@ const menuHref = (label: string) => {
 
 export function Header() {
   const [open,setOpen] = useState(false), [dark,setDark] = useState(false);
+  const trigger=useRef<HTMLButtonElement>(null), panel=useRef<HTMLElement>(null);
+  const path=usePathname();
   useEffect(() => { setDark(localStorage.getItem('theme') === 'dark'); if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
-  return <><div className="topbar"><div className="wrap top-inner"><span>پلتفرم املاک و صنعت ساختمان آکام خزر</span><span>مازندران و گیلان <i>✦</i> شبکه یکپارچه خدمات ساختمانی</span></div></div><header className="header"><div className="wrap nav"><Logo/><nav className={open ? 'navlinks open' : 'navlinks'} aria-label="ناوبری اصلی">
-    {(Object.keys(menuGroups) as (keyof typeof menuGroups)[]).map(key => { const group = menuGroups[key]; return <div className="navdrop mega-parent" key={key}><Link href={key === 'buy' ? '/properties?deal=buy' : key === 'rent' ? '/properties?deal=rent' : key === 'projects' ? '/projects' : key === 'services' ? '/departments' : '/news'} onClick={() => setOpen(false)}>{group.title}<ChevronDown size={13}/></Link><div className="dropdown mega-menu"><div className="mega-intro"><small>AKAM KHAZAR</small><b>{group.title}</b><p>انتخابی روشن برای هر قدم در مسیر ملک و ساخت‌وساز.</p><Link href={key === 'services' ? '/departments' : key === 'magazine' ? '/news' : key === 'projects' ? '/projects' : '/properties'}>مشاهده همه <ArrowLeft size={14}/></Link></div>{group.columns.map(([heading,links])=><div className="mega-column" key={heading}><b>{heading}</b>{links.map(label=><Link key={label} href={menuHref(label)} onClick={() => setOpen(false)}>{label}</Link>)}</div>)}</div></div>; })}
-    <Link onClick={() => setOpen(false)} href="/brands">برندها</Link><Link onClick={() => setOpen(false)} href="/dashboard">پنل حرفه‌ای‌ها</Link>
-  </nav><div className="nav-actions"><Link className="header-request" href="/property-request">ثبت درخواست <ArrowUpLeft size={15}/></Link><button className="theme-btn" onClick={() => { localStorage.setItem('theme',dark?'light':'dark'); setDark(!dark); }} aria-label="تغییر حالت روشن و تاریک">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><Link className="login-link" href="/login"><UserRound size={17}/> ورود</Link><button className="mobile-menu" onClick={() => setOpen(!open)} aria-label={open?'بستن منو':'باز کردن منو'}>{open?<X/>:<Menu/>}</button></div></div></header></>;
+  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    const focusTimer=window.setTimeout(()=>panel.current?.querySelector<HTMLButtonElement>('.drawer-close')?.focus(),0);
+    const onKey=(e:KeyboardEvent)=>{
+      if(e.key==='Escape'){setOpen(false);trigger.current?.focus();return;}
+      if(e.key!=='Tab'||!panel.current)return;
+      const nodes=Array.from(panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(el=>el.getClientRects().length>0);
+      if(!nodes.length)return;
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(e.shiftKey&&(document.activeElement===first||!panel.current.contains(document.activeElement))){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&(document.activeElement===last||!panel.current.contains(document.activeElement))){e.preventDefault();first.focus();}
+    };
+    const onResize=()=>{if(window.innerWidth>800)setOpen(false)};
+    window.addEventListener('keydown',onKey);window.addEventListener('resize',onResize);
+    return()=>{clearTimeout(focusTimer);document.body.style.overflow=previous;window.removeEventListener('keydown',onKey);window.removeEventListener('resize',onResize);};
+  },[open]);
+  const groupHref=(key:keyof typeof menuGroups)=>key==='buy'?'/properties?deal=buy':key==='rent'?'/properties?deal=rent':key==='projects'?'/projects':key==='services'?'/departments':'/news';
+  const close=()=>{setOpen(false);trigger.current?.focus();};
+  return <><div className="topbar"><div className="wrap top-inner"><span>پلتفرم املاک و صنعت ساختمان آکام خزر</span><span>خدمات تخصصی ساختمان و سرمایه‌گذاری</span></div></div><header className="header"><div className="wrap nav"><Logo/><nav className="navlinks desktop-nav" aria-label="ناوبری اصلی">
+    {(Object.keys(menuGroups) as (keyof typeof menuGroups)[]).map(key=>{const group=menuGroups[key];return <div className="navdrop mega-parent" key={key}><Link href={groupHref(key)}>{group.title}<ChevronDown size={13}/></Link><div className="dropdown mega-menu"><div className="mega-intro"><small>AKAM KHAZAR</small><b>{group.title}</b><p>مسیر مورد نظرتان را انتخاب کنید.</p><Link href={groupHref(key)}>مشاهده همه <ArrowLeft size={14}/></Link></div>{group.columns.map(([heading,links])=><div className="mega-column" key={heading}><b>{heading}</b>{links.map(label=><Link key={label} href={menuHref(label)}>{label}</Link>)}</div>)}</div></div>})}
+    <Link href="/brands">برندها</Link><Link href="/dashboard">پنل حرفه‌ای‌ها</Link>
+  </nav><div className="nav-actions"><Link className="header-request" href="/property-request">ثبت درخواست <ArrowUpLeft size={15}/></Link><button className="theme-btn" onClick={() => { localStorage.setItem('theme',dark?'light':'dark'); setDark(!dark); }} aria-label="تغییر حالت روشن و تاریک">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><Link className="login-link" href="/login"><UserRound size={17}/> ورود</Link><button ref={trigger} className="mobile-menu" onClick={()=>setOpen(true)} aria-label="باز کردن منو" aria-expanded={open} aria-controls="mobile-navigation"><Menu/></button></div></div></header>
+  {open&&<div className="drawer-layer"><button className="drawer-backdrop" aria-label="بستن منو" onClick={close} tabIndex={-1}/><nav id="mobile-navigation" className="mobile-drawer" ref={panel} aria-label="منوی موبایل" role="dialog" aria-modal="true"><div className="drawer-heading"><Logo/><button className="drawer-close" onClick={close} aria-label="بستن منو"><X size={20}/></button></div><Link className="drawer-home" href="/" onClick={()=>setOpen(false)}>صفحه اصلی <ArrowLeft size={16}/></Link>{(Object.keys(menuGroups) as (keyof typeof menuGroups)[]).map(key=>{const group=menuGroups[key];return <details className="drawer-group" key={key}><summary>{group.title}<ChevronDown size={16}/></summary><div className="drawer-group-body"><Link href={groupHref(key)} onClick={()=>setOpen(false)}>مشاهده همه {group.title}</Link>{group.columns.map(([heading,links])=><div className="drawer-column" key={heading}><b>{heading}</b>{links.map(label=><Link key={label} href={menuHref(label)} onClick={()=>setOpen(false)}>{label}</Link>)}</div>)}</div></details>})}<Link className="drawer-home" href="/brands" onClick={()=>setOpen(false)}>باشگاه برندها <ArrowLeft size={16}/></Link><Link className="drawer-home" href="/dashboard" onClick={()=>setOpen(false)}>پنل کاربری <ArrowLeft size={16}/></Link><Link className="drawer-cta" href="/property-request" onClick={()=>setOpen(false)}>ثبت درخواست <ArrowLeft size={16}/></Link></nav></div>}</>;
 }
 
 export function Footer() { return <footer className="footer"><div className="wrap"><div className="footer-top"><div><Logo light/><p>همراه در مسیر انتخاب ملک، توسعه پروژه و خدمات صنعت ساختمان در شمال ایران.</p></div><div><h4>املاک و پروژه‌ها</h4><Link href="/properties">خرید و اجاره ملک</Link><Link href="/projects">پروژه‌های ساختمانی</Link><Link href="/property-request">ثبت درخواست ملک</Link><Link href="/brands">برندهای ساختمانی</Link></div><div><h4>خدمات آکام</h4><Link href="/departments">هشت دپارتمان تخصصی</Link><Link href="/investment">سرمایه‌گذاری و تهاتر</Link><Link href="/academy">آکادمی</Link><Link href="/news">مجله آکام</Link></div><div><h4>در کنار شما هستیم</h4><p>برای شروع یک همکاری ارزشمند، درخواست خود را ثبت کنید.</p><Link className="footer-cta" href="/contact">ارتباط با آکام <ArrowLeft size={16}/></Link></div></div><div className="footer-bottom"><span>© تمامی حقوق این وب‌سایت متعلق به هلدینگ آکام خزر است.</span><span>ساخته شده برای آینده‌ای بهتر ✦</span></div></div></footer>; }
