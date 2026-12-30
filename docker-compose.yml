@@ -19,6 +19,9 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      # Docker networking requires the API to listen on its container interface.
+      API_HOST: 0.0.0.0
+      API_PORT: 4000
       DATABASE_URL: postgresql://${POSTGRES_USER:-akam}:${POSTGRES_PASSWORD:-akam_password_change_me}@postgres:5432/${POSTGRES_DB:-akam_khazar}?schema=public
     depends_on:
       postgres:
