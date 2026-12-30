@@ -1,7 +1,9 @@
+import {nowshahrPricesArticle} from './nowshahr-prices';
 /** Editorial content is maintained in code; sample entries are marked separately. */
-export type ArticleSection = {title:string; text?:string; paragraphs?:string[]; items?:string[]; ordered?:boolean; closing?:string};
-export type Article = {slug:string; title:string; category:string; image:string; excerpt:string; sections:ArticleSection[]; published?:boolean; intro?:string[]; imageCredit?:string; conclusion?:string};
+export type ArticleSection = {title:string; text?:string; paragraphs?:string[]; items?:string[]; ordered?:boolean; closing?:string; image?:string; imageAlt?:string};
+export type Article = {slug:string; title:string; category:string; image:string; excerpt:string; sections:ArticleSection[]; published?:boolean; author?:string; seoTitle?:string; intro?:string[]; imageCredit?:string; conclusion?:string};
 export const articles:Article[] = [
+ nowshahrPricesArticle,
  {slug:'property-investment-in-noshahr',
   title:'سرمایه‌گذاری ملکی در نوشهر؛ چگونه در بازار املاک شمال هوشمندانه سرمایه‌گذاری کنیم؟',
   category:'سرمایه‌گذاری ملکی',image:'/article-noshahr-investment.webp',published:true,

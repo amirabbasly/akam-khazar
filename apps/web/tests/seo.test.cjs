@@ -24,7 +24,7 @@ test('robots and sitemap point to production and omit demo and internal routes',
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every(url => url.startsWith(`${origin}/`)));
   assert.ok(urls.every(url => !/\/(admin|dashboard|workflow|login)(\/|$)|\/projects\/demo-/.test(url)));
-  assert.deepEqual(urls.filter(url => url.includes('/news')), [`${origin}/news/property-investment-in-noshahr`]);
+  assert.deepEqual(urls.filter(url => url.includes('/news')).sort(), [`${origin}/news/price-of-property-in-nowshahr-1405`, `${origin}/news/property-investment-in-noshahr`].sort());
 });
 test('homepage and public detail include correct canonical metadata', async () => {
   for (const [path, canonical] of [['/', origin], ['/about', `${origin}/about`], ['/departments/construction', `${origin}/departments/construction`]]) {
@@ -59,4 +59,15 @@ test('published Noshahr article is linked, indexable and includes the complete e
   const image = await fetch(base + '/article-noshahr-investment.webp');
   assert.equal(image.status, 200);
   assert.match(image.headers.get('content-type'), /image\/webp/);
+});
+
+test('price article includes author, both images and no unverified price figures', async () => {
+  const path = '/news/price-of-property-in-nowshahr-1405';
+  const html = await get(path);
+  assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
+  assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
+  for (const content of ['نویسنده:', 'مریم', 'قیمت عددی روز ارائه نشده است', 'سؤالات متداول', '/nowshahr-property-prices-cover.webp', '/nowshahr-property-prices-inline.webp']) assert.ok(html.includes(content), content);
+  assert.doesNotMatch(html, /۵۳ میلیون|۱۶۰ میلیون|۱۶۲ میلیون/);
+  assert.ok((await get('/news')).includes(`href="${path}"`));
+  for (const path of ['/nowshahr-property-prices-cover.webp', '/nowshahr-property-prices-inline.webp']) assert.equal((await fetch(base + path)).status, 200);
 });
