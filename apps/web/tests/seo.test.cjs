@@ -23,7 +23,8 @@ test('robots and sitemap point to production and omit demo and internal routes',
   assert.ok(urls.includes(`${origin}/about`));
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every(url => url.startsWith(`${origin}/`)));
-  assert.ok(urls.every(url => !/\/(admin|dashboard|workflow|login|news)(\/|$)|\/projects\/demo-/.test(url)));
+  assert.ok(urls.every(url => !/\/(admin|dashboard|workflow|login)(\/|$)|\/projects\/demo-/.test(url)));
+  assert.deepEqual(urls.filter(url => url.includes('/news')), [`${origin}/news/property-investment-in-noshahr`]);
 });
 test('homepage and public detail include correct canonical metadata', async () => {
   for (const [path, canonical] of [['/', origin], ['/about', `${origin}/about`], ['/departments/construction', `${origin}/departments/construction`]]) {
@@ -41,4 +42,21 @@ test('internal, incomplete and demo pages have noindex', async () => {
     const html = await get(path);
     assert.match(html, /<meta name="robots" content="noindex/, path);
   }
+});
+
+test('published Noshahr article is linked, indexable and includes the complete editorial content', async () => {
+  const path = '/news/property-investment-in-noshahr';
+  const html = await get(path);
+  assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
+  assert.doesNotMatch(html, /<meta name="robots" content="noindex/);
+  assert.ok(html.includes('سرمایه‌گذاری ملکی در نوشهر'));
+  assert.ok(html.includes('تصویر این مقاله با هوش مصنوعی ساخته شده'));
+  assert.ok(html.includes('صرف قرارگیری یک زمین در منطقه‌ای خوش‌منظره'));
+  assert.ok(html.includes('آکام خزر؛ انتخاب آگاهانه برای سرمایه‌گذاری در بازار املاک نوشهر.'));
+  assert.ok(html.includes('href="/contact"'));
+  assert.ok((await get('/news')).includes(`href="${path}"`));
+  assert.ok((await get('/')).includes(`href="${path}"`));
+  const image = await fetch(base + '/article-noshahr-investment.webp');
+  assert.equal(image.status, 200);
+  assert.match(image.headers.get('content-type'), /image\/webp/);
 });
